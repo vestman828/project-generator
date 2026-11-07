@@ -1,0 +1,246 @@
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+    "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", Arial, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+
+  /* Ocean dark */
+  --bg: #101c27;
+  --surface: #182b3a;
+  --surface-hover: #2c485b;
+  --text: #e7f0f5;
+  --text-secondary: #b8cbd7;
+  --text-muted: #8ca8ba;
+  --accent: #247c9b;
+  --accent-hover: #1d6c89;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+.markdown-editor:focus-visible {
+  outline: 2px solid #71b6cf;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #23546e;
+  color: #fff;
+}
+
+.memo-editor {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.editor-content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.editor-content::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: #286d88;
+  pointer-events: none;
+}
+
+.memo-meta,
+.writing-area {
+  width: 100%;
+  min-width: 0;
+}
+
+.memo-meta {
+  flex: none;
+  padding: 2.65rem 3rem 0.9rem;
+}
+
+.memo-title {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0;
+  resize: none;
+  overflow-y: auto;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text);
+  font-size: clamp(1.65rem, 2.3vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+
+/* 내용이 줄바꿈되면 제목 입력창의 높이를 자동으로 확장한다. */
+@supports (field-sizing: content) {
+  .memo-title {
+    field-sizing: content;
+    overflow-y: hidden;
+  }
+}
+
+.memo-title::placeholder,
+.markdown-editor::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.writing-area {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.markdown-editor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.7rem 3rem 2rem;
+  resize: none;
+  overflow-y: auto;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: Consolas, "D2Coding", "Noto Sans Mono CJK KR", monospace;
+  font-size: 1.07rem;
+  line-height: 1.75;
+  letter-spacing: -0.012em;
+  tab-size: 2;
+}
+
+.editor-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 4rem;
+  padding: 0 1.25rem 0 1.35rem;
+  background: var(--surface);
+  border-top: 1px solid #2c4556;
+}
+
+.cancel-button {
+  appearance: none;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.cancel-button:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn {
+  padding: 0.57rem 1.1rem;
+  border: 0;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.btn-preview {
+  background: #20394b;
+  color: var(--text-secondary);
+}
+
+.btn-preview:hover {
+  background: #193a4e;
+  color: #92d2e9;
+}
+
+.btn-publish {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-publish:hover {
+  background: var(--accent-hover);
+}
+
+@media (max-width: 1100px) {
+  .memo-meta {
+    padding: 2rem 2rem 0.65rem;
+  }
+
+  .markdown-editor {
+    padding-inline: 2rem;
+  }
+}
+
+@media (max-width: 780px) {
+  .memo-meta {
+    padding: 1.4rem 1.5rem 0.5rem;
+  }
+
+  .markdown-editor {
+    padding-inline: 1.5rem;
+  }
+
+  .editor-footer {
+    padding-inline: 0.6rem;
+  }
+
+  .footer-actions {
+    gap: 0.3rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .cancel-button {
+    padding: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .btn {
+    padding: 0.5rem 0.48rem;
+    font-size: 0.86rem;
+  }
+}
