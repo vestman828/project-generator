@@ -39,24 +39,24 @@
 
 ## 2.1. 확정 기술 스택
 
-|구분|기술|역할|
-|---|---|---|
-|프론트엔드|Vue 3|사용자 인터페이스|
-|개발 언어|TypeScript|프론트엔드 및 백엔드 구현|
-|빌드 도구|Vite|프론트엔드 빌드 및 개발|
-|라우팅|Vue Router|페이지 라우팅|
-|백엔드|NestJS|서버 애플리케이션|
-|API|GraphQL|데이터 조회 및 변경|
-|GraphQL 서버|Apollo Server|GraphQL API 실행|
-|GraphQL 클라이언트|graphql-request|프론트엔드 API 요청|
-|데이터베이스|MongoDB|데이터 영속 저장|
-|MongoDB 연동|Mongoose|데이터 모델 및 DB 접근|
-|Markdown 편집기|md-editor-v3|Markdown 편집 및 미리보기|
-|Markdown 렌더러|markdown-it|Markdown 렌더링|
-|인증|서버 세션 + 쿠키|RGB 인증 및 관리자 인증|
-|세션 저장소|MongoDB|세션 영속 저장|
-|컨테이너|Docker|실행 환경 구성|
-|컨테이너 관리|Docker Compose|서비스 구성 및 실행|
+| 구분            | 기술              | 역할                 |
+| ------------- | --------------- | ------------------ |
+| 프론트엔드         | Vue 3           | 사용자 인터페이스          |
+| 개발 언어         | TypeScript      | 프론트엔드 및 백엔드 구현     |
+| 빌드 도구         | Vite            | 프론트엔드 빌드 및 개발      |
+| 라우팅           | Vue Router      | 페이지 라우팅            |
+| 백엔드           | NestJS          | 서버 애플리케이션          |
+| API           | GraphQL         | 데이터 조회 및 변경        |
+| GraphQL 서버    | Apollo Server   | GraphQL API 실행     |
+| GraphQL 클라이언트 | graphql-request | 프론트엔드 API 요청       |
+| 데이터베이스        | MongoDB         | 데이터 영속 저장          |
+| MongoDB 연동    | Mongoose        | 데이터 모델 및 DB 접근     |
+| Markdown 편집기  | md-editor-v3    | Markdown 편집 및 미리보기 |
+| Markdown 렌더러  | markdown-it     | Markdown 렌더링       |
+| 인증            | 서버 세션 + 쿠키      | RGB 인증 및 관리자 인증    |
+| 세션 저장소        | MongoDB         | 세션 영속 저장           |
+| 컨테이너          | Docker          | 실행 환경 구성           |
+| 컨테이너 관리       | Docker Compose  | 서비스 구성 및 실행        |
 
 `markdown-it`은 `md-editor-v3`에 내장된 렌더링 기능을 활용한다. 별도의 Markdown 파서를 중복으로 도입하지 않는다.
 
@@ -87,11 +87,11 @@ Markdown 렌더링은 다음 기능을 지원해야 한다.
 
 애플리케이션은 세 개의 주요 탭으로 구성한다.
 
-|탭|기능|
-|---|---|
-|General|메모 목록 및 메모 열람|
-|Folder|폴더 목록 및 폴더별 메모 열람|
-|소개|관리자 소개, 이력서 및 포트폴리오|
+| 탭       | 기능                  |
+| ------- | ------------------- |
+| General | 메모 목록 및 메모 열람       |
+| Folder  | 폴더 목록 및 폴더별 메모 열람   |
+| About   | 관리자 소개, 이력서 및 포트폴리오 |
 
 웹페이지에 처음 접속하면 General 탭을 표시한다.
 
@@ -129,9 +129,9 @@ Folder 탭은 생성된 폴더의 목록을 표시한다.
 
 일반 방문자에게는 폴더에 소속된 공개 메모만 표시하며, 관리자에게는 비공개 메모를 포함한 전체 소속 메모를 표시한다.
 
-## 3.4. 소개 탭
+## 3.4. About 탭
 
-소개 탭은 관리자 본인을 소개하는 정적 웹페이지이다.
+About 탭은 관리자 본인을 소개하는 정적 웹페이지이다.
 
 이력서, 포트폴리오, 자기소개 등 관리자가 직접 작성한 콘텐츠를 표시한다.
 
@@ -999,14 +999,14 @@ General 탭
       ├── Folder 탭
       │       └── 폴더별 공개 메모 열람
       │
-      └── 소개 탭
+      └── About 탭
               └── 자기소개 및 포트폴리오 열람
 ```
 
 ## 17.2. 관리자 인증
 
 ```
-소개 탭
+About 탭
     │
     ▼
 RGB 다이얼 조작
