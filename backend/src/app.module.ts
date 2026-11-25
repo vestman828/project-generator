@@ -3,13 +3,19 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { MongooseModule } from "@nestjs/mongoose";
 import { GraphQLModule } from "@nestjs/graphql";
 import { ApolloDriver, ApolloDriverConfig } from "@nestjs/apollo";
+import type { Request, Response } from "express";
 
 import { AppResolver } from "./app.resolver";
+
+import { AuthModule } from "./modules/auth/auth.module";
+
+import { MemoModule } from "./modules/memo/memo.module";
 
 @Module({
     imports: [
         ConfigModule.forRoot({
             isGlobal: true,
+            expandVariables: true,
             envFilePath: "../.env",
         }),
 
@@ -24,7 +30,13 @@ import { AppResolver } from "./app.resolver";
             driver: ApolloDriver,
             autoSchemaFile: true,
             sortSchema: true,
+            context: ({ req, res }: { req: Request; res: Response }) => ({
+                req,
+                res,
+            }),
         }),
+        MemoModule,
+        AuthModule,
     ],
     providers: [AppResolver],
 })
