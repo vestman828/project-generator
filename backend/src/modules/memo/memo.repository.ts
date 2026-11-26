@@ -39,6 +39,26 @@ export class MemoRepository {
             .exec();
     }
 
+    async filterPrivateIds(ids: Types.ObjectId[]): Promise<Types.ObjectId[]> {
+        if (ids.length === 0) {
+            return [];
+        }
+
+        const memos = await this.memoModel
+            .find({
+                _id: {
+                    $in: ids,
+                },
+                isPublic: true,
+            })
+            .select({
+                _id: 1,
+            })
+            .exec();
+
+        return memos.map((memo) => memo._id);
+    }
+
     async create(data: {
         title: string;
         content: string;

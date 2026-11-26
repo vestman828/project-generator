@@ -11,6 +11,8 @@ import { AuthModule } from "./modules/auth/auth.module";
 
 import { MemoModule } from "./modules/memo/memo.module";
 
+import { FolderModule } from "./modules/folder/folder.module";
+
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -37,6 +39,7 @@ import { MemoModule } from "./modules/memo/memo.module";
         }),
         MemoModule,
         AuthModule,
+        FolderModule,
     ],
     providers: [AppResolver],
 })

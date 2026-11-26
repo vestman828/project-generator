@@ -4,6 +4,6 @@ export default defineConfig({
     test: {
         globals: true,
         environment: "node",
-        include: ["src/**/*.spec.ts", "test/**/*.e2e-spec.ts"],
+        include: ["test/**/*.ts"],
     },
 });
