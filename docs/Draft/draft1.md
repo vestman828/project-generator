@@ -442,7 +442,9 @@ Images 탭에서는 서버의 영속 저장 영역에 존재하는 로컬 업로
 참조 메모 수
 ```
 
-이미지 사용 여부를 조회할 때마다 모든 Memo의 Markdown 원문을 검색하지 않는다. 이미지와 Memo의 역참조 관계는 MongoDB의 별도 collection에 유지한다.
+이미지 사용 여부를 조회할 때마다 모든 Memo의 Markdown 원문을 검색하지 않기 위해,
+이미지-Memo 간 역참조를 고안한다.
+이미지와 Memo의 역참조 관계는 MongoDB의 별도 collection에 유지한다.
 
 역참조 정보는 로컬 이미지 식별자와 해당 이미지를 참조하는 Memo ID 목록을 저장한다.
 
@@ -868,26 +870,6 @@ interface ImageReference {
 Memo 수정 시에는 기존 참조 집합과 새 참조 집합의 차이를 계산하여 `memoRefs`를 추가하거나 제거한다. Memo 삭제 시에는 모든 관련 역참조 문서에서 해당 Memo ID를 제거한다.
 
 `memoRefs`가 비어 있고 다른 용도로 유지할 필요가 없는 역참조 문서는 제거할 수 있다. 따라서 참조되지 않는 업로드 이미지가 파일 저장 영역에 존재하더라도 ImageReference 문서가 존재하지 않을 수 있다.
-
-## 11.5. LocalImageInfo
-
-Images 탭에서 사용하는 `LocalImageInfo`는 서버의 이미지 영속 저장 영역과 `ImageReference` collection을 조합하여 구성하는 조회 모델이다.
-
-```
-interface LocalImageInfo {
-  name: string;
-  path: string;
-  referencedMemoIds: ObjectId[];
-}
-```
-
-`name`은 Images 탭에서 표시할 이미지 이름이다.
-
-`path`는 Memo Markdown에서 해당 로컬 이미지를 참조하기 위한 서버 관리 경로이다.
-
-`referencedMemoIds`는 `ImageReference.memoRefs`를 기준으로 구성한다. 대응하는 역참조 문서가 없으면 빈 배열을 사용한다.
-
-참조 메모의 제목과 참조 개수는 `referencedMemoIds`에 대응하는 Memo를 조회하여 화면에 표시한다.
 
 # 12. 동시 편집 및 데이터 충돌 정책
 

@@ -15,6 +15,8 @@ import { FolderModule } from "./modules/folder/folder.module";
 
 import { MediaModule } from "./modules/media/media.module";
 
+import { BackupModule } from "./modules/backup/backup.module";
+
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -43,6 +45,7 @@ import { MediaModule } from "./modules/media/media.module";
         AuthModule,
         FolderModule,
         MediaModule,
+        BackupModule,
     ],
     providers: [AppResolver],
 })
