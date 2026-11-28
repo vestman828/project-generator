@@ -13,6 +13,8 @@ import { MemoModule } from "./modules/memo/memo.module";
 
 import { FolderModule } from "./modules/folder/folder.module";
 
+import { MediaModule } from "./modules/media/media.module";
+
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -40,6 +42,7 @@ import { FolderModule } from "./modules/folder/folder.module";
         MemoModule,
         AuthModule,
         FolderModule,
+        MediaModule,
     ],
     providers: [AppResolver],
 })

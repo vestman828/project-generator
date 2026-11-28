@@ -70,4 +70,13 @@ export class MemoResolver {
     ): Promise<MemoType> {
         return this.memoService.update(id, input);
     }
+
+    @UseGuards(AdminGuard)
+    @Mutation(() => Boolean)
+    async deleteMemo(
+        @Args("id", { type: () => ID })
+        id: string,
+    ): Promise<boolean> {
+        return this.memoService.delete(id);
+    }
 }

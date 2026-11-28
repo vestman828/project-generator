@@ -90,4 +90,17 @@ export class FolderRepository {
     async delete(id: Types.ObjectId): Promise<FolderDocument | null> {
         return this.folderModel.findByIdAndDelete(id).exec();
     }
+
+    async removeMemoId(memoId: Types.ObjectId): Promise<void> {
+        await this.folderModel
+            .updateMany(
+                { memoIds: memoId },
+                {
+                    $pull: {
+                        memoIds: memoId,
+                    },
+                },
+            )
+            .exec();
+    }
 }

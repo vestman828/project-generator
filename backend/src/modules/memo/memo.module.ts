@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
 
 import { AuthModule } from "../auth/auth.module";
+import { ImageReferenceModule } from "../media/image-reference.module";
+import { FolderRepositoryModule } from "../folder/folder-repository.module";
 
 import { MemoResolver } from "./memo.resolver";
 import { MemoRepository } from "./memo.repository";
@@ -25,6 +27,8 @@ import { Memo, MemoSchema } from "./memo.schema";
         // AuthModule에서 exports 배열에 AuthService를 넣어 노출시킨 뒤
         // 이 주석 바로 아래처럼 import하는 것이다.
         AuthModule,
+        ImageReferenceModule,
+        FolderRepositoryModule,
     ],
     providers: [MemoResolver, MemoService, MemoRepository],
     exports: [MemoRepository],

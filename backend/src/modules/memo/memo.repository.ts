@@ -90,4 +90,8 @@ export class MemoRepository {
             )
             .exec();
     }
+
+    async delete(id: Types.ObjectId): Promise<MemoDocument | null> {
+        return this.memoModel.findByIdAndDelete(id).exec();
+    }
 }
