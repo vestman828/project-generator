@@ -270,7 +270,7 @@ function save(): void {
                     @click="save"
                 >
                     {{
-                        saving ? "저장 중..." : isEdit ? "저장하기" : "출간하기"
+                        saving ? "저장 중..." : isEdit ? "저장하기" : "작성하기"
                     }}
                 </button>
             </div>

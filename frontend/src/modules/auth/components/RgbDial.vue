@@ -31,6 +31,13 @@ let holdTimeout: ReturnType<typeof setTimeout> | undefined;
 let holdInterval: ReturnType<typeof setInterval> | undefined;
 let heldKey: string | null = null;
 
+let touchDrag: {
+    pointerId: number;
+    channel: Channel;
+    lastX: number;
+    remainder: number;
+} | null = null;
+
 function stopRotation(): void {
     clearTimeout(holdTimeout);
     clearInterval(holdInterval);
@@ -47,11 +54,65 @@ function selectDial(channel: Channel): void {
 
 function deselect(): void {
     stopRotation();
+    touchDrag = null;
     selected.value = null;
 }
 
 function rotate(channel: Channel, direction: number): void {
     rgb[channel] = Math.min(255, Math.max(0, rgb[channel] + direction));
+}
+
+function startTouchDrag(event: PointerEvent, channel: Channel): void {
+    if (props.disabled || event.pointerType === "mouse" || !event.isPrimary) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const target = event.currentTarget as HTMLButtonElement;
+
+    target.focus({ preventScroll: true });
+    selectDial(channel);
+
+    touchDrag = {
+        pointerId: event.pointerId,
+        channel,
+        lastX: event.clientX,
+        remainder: 0,
+    };
+
+    target.setPointerCapture(event.pointerId);
+}
+
+function moveTouchDrag(event: PointerEvent): void {
+    if (
+        !touchDrag ||
+        touchDrag.pointerId !== event.pointerId ||
+        props.disabled
+    ) {
+        return;
+    }
+
+    const delta = event.clientX - touchDrag.lastX;
+
+    touchDrag.lastX = event.clientX;
+    touchDrag.remainder += delta;
+
+    const steps = Math.trunc(touchDrag.remainder);
+
+    if (steps === 0) {
+        return;
+    }
+
+    touchDrag.remainder -= steps;
+
+    rotate(touchDrag.channel, -steps);
+}
+
+function endTouchDrag(event: PointerEvent): void {
+    if (touchDrag?.pointerId === event.pointerId) {
+        touchDrag = null;
+    }
 }
 
 function handleKeydown(event: KeyboardEvent, channel: Channel): void {
@@ -68,9 +129,9 @@ function handleKeydown(event: KeyboardEvent, channel: Channel): void {
     let direction: number;
 
     if (key === "a" || key === "arrowleft") {
-        direction = -1;
-    } else if (key === "d" || key === "arrowright") {
         direction = 1;
+    } else if (key === "d" || key === "arrowright") {
+        direction = -1;
     } else {
         return;
     }
@@ -165,6 +226,11 @@ onUnmounted(() => {
                 @focus="selectDial(channel.key)"
                 @blur="deselect"
                 @keydown="handleKeydown($event, channel.key)"
+                @pointerdown="startTouchDrag($event, channel.key)"
+                @pointermove="moveTouchDrag"
+                @pointerup="endTouchDrag"
+                @pointercancel="endTouchDrag"
+                @lostpointercapture="endTouchDrag"
             >
                 <span class="dial-scale"></span>
 
@@ -220,6 +286,8 @@ onUnmounted(() => {
     transition:
         border-color 150ms,
         box-shadow 150ms;
+    touch-action: none;
+    user-select: none;
 }
 
 .rgb-dial:hover {
