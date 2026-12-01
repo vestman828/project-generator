@@ -17,6 +17,9 @@ import { MediaModule } from "./modules/media/media.module";
 
 import { BackupModule } from "./modules/backup/backup.module";
 
+import mongoose from "mongoose";
+mongoose.set("transactionAsyncLocalStorage", true);
+
 @Module({
     imports: [
         ConfigModule.forRoot({

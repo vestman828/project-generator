@@ -9,10 +9,20 @@ services:
             MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
 
         ports:
-            - "27017:27017"
+            - "127.0.0.1:27017:27017"
 
         volumes:
             - mongo-data:/data/db
+            - mongo-keyfile:/etc/mongo-keyfile
+
+        command:
+            - mongod
+            - --replSet
+            - rs0
+            - --bind_ip_all
+            - --keyFile
+            - /etc/mongo-keyfile/keyfile
 
 volumes:
     mongo-data:
+    mongo-keyfile:

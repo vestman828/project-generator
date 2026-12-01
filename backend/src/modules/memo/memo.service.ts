@@ -5,6 +5,8 @@ import {
     InternalServerErrorException,
 } from "@nestjs/common";
 import { Types } from "mongoose";
+import { InjectConnection } from "@nestjs/mongoose";
+import type { Connection } from "mongoose";
 
 import { CreateMemoInput } from "./dto/create-memo.input";
 import { UpdateMemoInput } from "./dto/update-memo.input";
@@ -26,6 +28,8 @@ export class MemoService {
         private readonly memoRepository: MemoRepository,
         private readonly imageReferenceRepository: ImageReferenceRepository,
         private readonly folderRepository: FolderRepository,
+        @InjectConnection()
+        private readonly connection: Connection,
     ) {}
 
     private readonly updateQueues = new Map<string, Promise<void>>();
@@ -166,21 +170,23 @@ export class MemoService {
     }
 
     async create(input: CreateMemoInput): Promise<MemoType> {
-        this.validateWriteInput(input.title, input.content);
+        return this.connection.transaction(async () => {
+            this.validateWriteInput(input.title, input.content);
 
-        const imageIds = extractLocalImageIds(input.content);
+            const imageIds = extractLocalImageIds(input.content);
 
-        const memo = await this.memoRepository.create({
-            title: input.title,
-            content: input.content,
-            isPublic: input.isPublic,
+            const memo = await this.memoRepository.create({
+                title: input.title,
+                content: input.content,
+                isPublic: input.isPublic,
+            });
+
+            for (const imageId of imageIds) {
+                await this.updateImageReference(imageId, memo._id, true);
+            }
+
+            return this.toType(memo);
         });
-
-        for (const imageId of imageIds) {
-            await this.updateImageReference(imageId, memo._id, true);
-        }
-
-        return this.toType(memo);
     }
 
     async update(id: string, input: UpdateMemoInput): Promise<MemoType> {
@@ -193,43 +199,58 @@ export class MemoService {
         const objectId = new Types.ObjectId(id);
         const queueKey = `memo:${objectId.toHexString()}`;
 
-        return this.serializeUpdate(queueKey, async () => {
-            const previousMemo = await this.memoRepository.findById(objectId);
+        return this.serializeUpdate(queueKey, async () =>
+            this.connection.transaction(async () => {
+                const previousMemo =
+                    await this.memoRepository.findById(objectId);
 
-            if (!previousMemo) {
-                throw new NotFoundException("Memo not found");
-            }
-
-            const previousImageIds = extractLocalImageIds(previousMemo.content);
-
-            const currentImageIds = extractLocalImageIds(input.content);
-
-            // 수정된 본문에서 제거된 이미지의 참조를 먼저 정리
-            for (const imageId of previousImageIds) {
-                if (!currentImageIds.has(imageId)) {
-                    await this.updateImageReference(imageId, objectId, false);
+                if (!previousMemo) {
+                    throw new NotFoundException("Memo not found");
                 }
-            }
 
-            const memo = await this.memoRepository.update(objectId, {
-                title: input.title,
-                content: input.content,
-                isPublic: input.isPublic,
-            });
+                const previousImageIds = extractLocalImageIds(
+                    previousMemo.content,
+                );
 
-            if (!memo) {
-                throw new InternalServerErrorException("Failed to update memo");
-            }
+                const currentImageIds = extractLocalImageIds(input.content);
 
-            // 저장된 본문에 새로 포함된 이미지의 참조를 반영
-            for (const imageId of currentImageIds) {
-                if (!previousImageIds.has(imageId)) {
-                    await this.updateImageReference(imageId, objectId, true);
+                // 수정된 본문에서 제거된 이미지의 참조를 먼저 정리
+                for (const imageId of previousImageIds) {
+                    if (!currentImageIds.has(imageId)) {
+                        await this.updateImageReference(
+                            imageId,
+                            objectId,
+                            false,
+                        );
+                    }
                 }
-            }
 
-            return this.toType(memo);
-        });
+                const memo = await this.memoRepository.update(objectId, {
+                    title: input.title,
+                    content: input.content,
+                    isPublic: input.isPublic,
+                });
+
+                if (!memo) {
+                    throw new InternalServerErrorException(
+                        "Failed to update memo",
+                    );
+                }
+
+                // 저장된 본문에 새로 포함된 이미지의 참조를 반영
+                for (const imageId of currentImageIds) {
+                    if (!previousImageIds.has(imageId)) {
+                        await this.updateImageReference(
+                            imageId,
+                            objectId,
+                            true,
+                        );
+                    }
+                }
+
+                return this.toType(memo);
+            }),
+        );
     }
 
     async delete(id: string): Promise<boolean> {
@@ -240,22 +261,24 @@ export class MemoService {
         const objectId = new Types.ObjectId(id);
         const queueKey = `memo:${objectId.toHexString()}`;
 
-        return this.serializeUpdate(queueKey, async () => {
-            const memo = await this.memoRepository.delete(objectId);
+        return this.serializeUpdate(queueKey, async () =>
+            this.connection.transaction(async () => {
+                const memo = await this.memoRepository.delete(objectId);
 
-            if (!memo) {
-                throw new NotFoundException("Memo not found");
-            }
+                if (!memo) {
+                    throw new NotFoundException("Memo not found");
+                }
 
-            await this.folderRepository.removeMemoId(objectId);
+                await this.folderRepository.removeMemoId(objectId);
 
-            const imageIds = extractLocalImageIds(memo.content);
+                const imageIds = extractLocalImageIds(memo.content);
 
-            for (const imageId of imageIds) {
-                await this.updateImageReference(imageId, objectId, false);
-            }
+                for (const imageId of imageIds) {
+                    await this.updateImageReference(imageId, objectId, false);
+                }
 
-            return true;
-        });
+                return true;
+            }),
+        );
     }
 }

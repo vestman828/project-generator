@@ -142,11 +142,14 @@ function createPasswordHash(): string {
 }
 
 async function verifyRgb(client: TestClient): Promise<void> {
-    const result = await client.graphql<{ verifyRgb: boolean }>(`
+    const result = await client.graphql<{ verifyRgb: boolean }>(
+        `
         mutation ($input: VerifyRgbInput!) {
             verifyRgb(input: $input)
         }
-    `, { input: TEST_RGB });
+    `,
+        { input: TEST_RGB },
+    );
 
     expect(result.verifyRgb).toBe(true);
 }

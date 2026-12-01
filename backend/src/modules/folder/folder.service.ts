@@ -4,6 +4,8 @@ import {
     NotFoundException,
 } from "@nestjs/common";
 import { Types } from "mongoose";
+import { InjectConnection } from "@nestjs/mongoose";
+import type { Connection } from "mongoose";
 
 import { MemoRepository } from "../memo/memo.repository";
 
@@ -16,6 +18,8 @@ export class FolderService {
     constructor(
         private readonly folderRepository: FolderRepository,
         private readonly memoRepository: MemoRepository,
+        @InjectConnection()
+        private readonly connection: Connection,
     ) {}
 
     async findAll(): Promise<FolderType[]> {
@@ -122,24 +126,26 @@ export class FolderService {
 
         const objectIds = memoIds.map((id) => new Types.ObjectId(id));
 
-        const existingMemos = await Promise.all(
-            objectIds.map((id) => this.memoRepository.findById(id)),
-        );
+        return this.connection.transaction(async () => {
+            for (const id of objectIds) {
+                const exists = await this.memoRepository.lockMemo(id);
 
-        if (existingMemos.some((memo) => memo === null)) {
-            throw new BadRequestException("Memo not found");
-        }
+                if (!exists) {
+                    throw new BadRequestException("Memo not found");
+                }
+            }
 
-        const folder = await this.folderRepository.updateMemoIds(
-            new Types.ObjectId(folderId),
-            objectIds,
-        );
+            const folder = await this.folderRepository.updateMemoIds(
+                new Types.ObjectId(folderId),
+                objectIds,
+            );
 
-        if (!folder) {
-            throw new NotFoundException("Folder not found");
-        }
+            if (!folder) {
+                throw new NotFoundException("Folder not found");
+            }
 
-        return this.toType(folder);
+            return this.toType(folder);
+        });
     }
 
     async delete(id: string): Promise<boolean> {

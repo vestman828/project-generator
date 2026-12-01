@@ -94,4 +94,25 @@ export class MemoRepository {
     async delete(id: Types.ObjectId): Promise<MemoDocument | null> {
         return this.memoModel.findByIdAndDelete(id).exec();
     }
+
+    // 문서 버전(__v)을 증가시켜 트랜잭션 내에서 읽기/쓰기 Lock 효과를 내기 위한 메서드.
+    // (MongoDB는 쓰기 작업이 발생할 때 해당 문서에 배타적 락(Document-level Lock)을 건다.)
+    // 메모의 실제 내용이나 폴더 구조가 바뀐 것이 아니므로, updatedAt 필드가 갱신되지 않도록 설정(timestamps: false)
+    async lockMemo(id: Types.ObjectId): Promise<boolean> {
+        const result = await this.memoModel
+            .updateOne(
+                { _id: id },
+                {
+                    $inc: {
+                        __v: 1,
+                    },
+                },
+                {
+                    timestamps: false,
+                },
+            )
+            .exec();
+
+        return result.matchedCount === 1;
+    }
 }
