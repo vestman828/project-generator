@@ -32,7 +32,6 @@
         "connect-mongo": "^6.0.0",
         "express-session": "^1.19.0",
         "graphql": "^16.15.0",
-        "jszip": "^3.10.2",
         "markdown-it": "^15.0.3",
         "mdast-util-from-markdown": "^2.1.0",
         "mdast-util-gfm": "^3.1.0",
@@ -51,6 +50,7 @@
         "@types/express-session": "^1.19.0",
         "@types/node": "^24.0.0",
         "@types/supertest": "^7.0.0",
+        "jszip": "^3.10.2",
         "oxlint": "^1.58.0",
         "oxlint-tsgolint": "^7.0.2001",
         "prettier": "^3.4.2",
@@ -61,5 +61,10 @@
         "tsconfig-paths": "^4.2.0",
         "typescript": "^6.0.2",
         "vitest": "^5.1.0"
+    },
+    "overrides": {
+        "archiver": {
+            "readdir-glob": "4.0.0"
+        }
     }
 }

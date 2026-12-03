@@ -12,7 +12,7 @@ const ONE_MONTH_SECONDS = 30 * 24 * 60 * 60;
 
 async function bootstrap() {
     // https://docs.nestjs.com/faq/raw-body
-    // Memo 본문은 최대 50 MB이므로, 실제 큰 본문을 GraphQL JSON으로 받으려면
+    // Memo 본문은 최대 14 MB이므로, 실제 큰 본문을 GraphQL JSON으로 받으려면
     // Express의 기본 body parser 제한을 올려야 함.
     // NestFactory.create(AppModule); 은 일반 Nest application 타입이고
     // Express용 Nest application 타입이 아님.

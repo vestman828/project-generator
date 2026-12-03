@@ -4,6 +4,11 @@ import { Model, Types } from "mongoose";
 
 import { Memo, MemoDocument } from "./memo.schema";
 
+export type MemoSummaryDocument = Pick<
+    MemoDocument,
+    "_id" | "title" | "isPublic" | "createdAt"
+>;
+
 @Injectable()
 export class MemoRepository {
     constructor(
@@ -11,22 +16,39 @@ export class MemoRepository {
         private readonly memoModel: Model<MemoDocument>,
     ) {}
 
-    async findAll(): Promise<MemoDocument[]> {
-        return this.memoModel.find().sort({ createdAt: -1 }).exec();
+    async findAll(): Promise<MemoSummaryDocument[]> {
+        return this.memoModel
+            .find()
+            .select({
+                _id: 1,
+                title: 1,
+                isPublic: 1,
+                createdAt: 1,
+            })
+            .sort({ createdAt: -1 })
+            .lean<MemoSummaryDocument[]>()
+            .exec();
     }
 
     async findById(id: Types.ObjectId): Promise<MemoDocument | null> {
         return this.memoModel.findById(id).exec();
     }
 
-    async findPublicAll(): Promise<MemoDocument[]> {
+    async findPublicAll(): Promise<MemoSummaryDocument[]> {
         return this.memoModel
             .find({
                 isPublic: true,
             })
+            .select({
+                _id: 1,
+                title: 1,
+                isPublic: 1,
+                createdAt: 1,
+            })
             .sort({
                 createdAt: -1,
             })
+            .lean<MemoSummaryDocument[]>()
             .exec();
     }
 
@@ -114,5 +136,21 @@ export class MemoRepository {
             .exec();
 
         return result.matchedCount === 1;
+    }
+
+    async *iterateForBackup(): AsyncGenerator<MemoDocument> {
+        const cursor = this.memoModel
+            .find()
+            .sort({ createdAt: -1 })
+            .batchSize(1)
+            .cursor();
+
+        try {
+            for await (const memo of cursor) {
+                yield memo;
+            }
+        } finally {
+            await cursor.close();
+        }
     }
 }

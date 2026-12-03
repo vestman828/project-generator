@@ -2,6 +2,7 @@ import { Args, ID, Query, Resolver, Context, Mutation } from "@nestjs/graphql";
 
 import { MemoService } from "./memo.service";
 import { MemoType } from "./memo.type";
+import { MemoSummaryType } from "./memo-summary.type";
 
 import { AuthService } from "../auth/auth.service";
 import type { Request } from "express";
@@ -20,13 +21,13 @@ export class MemoResolver {
         private readonly authService: AuthService,
     ) {}
 
-    @Query(() => [MemoType], {
+    @Query(() => [MemoSummaryType], {
         name: "memos",
     })
     async getMemos(
         @Context("req")
         request: Request,
-    ): Promise<MemoType[]> {
+    ): Promise<MemoSummaryType[]> {
         if (this.authService.isAdmin(request)) {
             return this.memoService.findAll();
         }

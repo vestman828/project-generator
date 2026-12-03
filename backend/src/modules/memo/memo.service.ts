@@ -11,9 +11,10 @@ import type { Connection } from "mongoose";
 import { CreateMemoInput } from "./dto/create-memo.input";
 import { UpdateMemoInput } from "./dto/update-memo.input";
 
-import { MemoRepository } from "./memo.repository";
+import { MemoRepository, type MemoSummaryDocument } from "./memo.repository";
 import { MemoDocument } from "./memo.schema";
 import { MemoType } from "./memo.type";
+import { MemoSummaryType } from "./memo-summary.type";
 
 import { ImageReferenceRepository } from "../media/image-reference.repository";
 import { extractLocalImageIds } from "../media/extract-local-image-ids";
@@ -34,10 +35,10 @@ export class MemoService {
 
     private readonly updateQueues = new Map<string, Promise<void>>();
 
-    async findAll(): Promise<MemoType[]> {
+    async findAll(): Promise<MemoSummaryType[]> {
         const memos = await this.memoRepository.findAll();
 
-        return memos.map((memo) => this.toType(memo));
+        return memos.map((memo) => this.toSummaryType(memo));
     }
 
     async findById(id: string): Promise<MemoType | null> {
@@ -54,10 +55,10 @@ export class MemoService {
         return this.toType(memo);
     }
 
-    async findPublicAll(): Promise<MemoType[]> {
+    async findPublicAll(): Promise<MemoSummaryType[]> {
         const memos = await this.memoRepository.findPublicAll();
 
-        return memos.map((memo) => this.toType(memo));
+        return memos.map((memo) => this.toSummaryType(memo));
     }
 
     async findPublicById(id: string): Promise<MemoType | null> {
@@ -90,7 +91,17 @@ export class MemoService {
         };
     }
 
-    // 동일한 memoId나 image에 대해 비동기 작업이 동시에 실행되지 않고 요청된 순서대로 실행되도록 직렬화
+    private toSummaryType(memo: MemoSummaryDocument): MemoSummaryType {
+        return {
+            id: memo._id.toString(),
+            title: memo.title,
+            isPublic: memo.isPublic,
+            createdAt: memo.createdAt,
+        };
+    }
+
+    // 동일한 memoId에 대해 비동기 작업이 동시에 실행되지 않고 요청된 순서대로 실행되도록 직렬화
+    // Image는 이제 serializeUpdate를 쓰지 않음
     private async serializeUpdate<T>(
         key: string,
         operation: () => Promise<T>,
@@ -140,35 +151,6 @@ export class MemoService {
         }
     }
 
-    // referenced === false: 삭제하려는 경우
-    private async updateImageReference(
-        imageId: string,
-        memoId: Types.ObjectId,
-        referenced: boolean,
-    ): Promise<void> {
-        // serializeUpdate에서 쓰는 updateQueues속에서 혹시라도 imageId와 memoId가 같은 경우를 막기 위해
-        // image 관련 작업의 key는 image:${imageId} 형태로 만듬
-        await this.serializeUpdate(`image:${imageId}`, async () => {
-            const memoRefs =
-                await this.imageReferenceRepository.findMemoRefs(imageId);
-
-            const exists = memoRefs.some((id) => id.equals(memoId));
-
-            if (referenced === exists) {
-                return;
-            }
-
-            const updatedRefs = referenced
-                ? [...memoRefs, memoId]
-                : memoRefs.filter((id) => !id.equals(memoId));
-
-            await this.imageReferenceRepository.updateReferences(
-                imageId,
-                updatedRefs,
-            );
-        });
-    }
-
     async create(input: CreateMemoInput): Promise<MemoType> {
         return this.connection.transaction(async () => {
             this.validateWriteInput(input.title, input.content);
@@ -182,7 +164,11 @@ export class MemoService {
             });
 
             for (const imageId of imageIds) {
-                await this.updateImageReference(imageId, memo._id, true);
+                await this.imageReferenceRepository.updateReferences(
+                    imageId,
+                    memo._id,
+                    true,
+                );
             }
 
             return this.toType(memo);
@@ -217,7 +203,7 @@ export class MemoService {
                 // 수정된 본문에서 제거된 이미지의 참조를 먼저 정리
                 for (const imageId of previousImageIds) {
                     if (!currentImageIds.has(imageId)) {
-                        await this.updateImageReference(
+                        await this.imageReferenceRepository.updateReferences(
                             imageId,
                             objectId,
                             false,
@@ -240,7 +226,7 @@ export class MemoService {
                 // 저장된 본문에 새로 포함된 이미지의 참조를 반영
                 for (const imageId of currentImageIds) {
                     if (!previousImageIds.has(imageId)) {
-                        await this.updateImageReference(
+                        await this.imageReferenceRepository.updateReferences(
                             imageId,
                             objectId,
                             true,
@@ -274,7 +260,11 @@ export class MemoService {
                 const imageIds = extractLocalImageIds(memo.content);
 
                 for (const imageId of imageIds) {
-                    await this.updateImageReference(imageId, objectId, false);
+                    await this.imageReferenceRepository.updateReferences(
+                        imageId,
+                        objectId,
+                        false,
+                    );
                 }
 
                 return true;

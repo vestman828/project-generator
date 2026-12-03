@@ -2,9 +2,12 @@ import {
     Controller,
     Get,
     Header,
+    Res,
     StreamableFile,
     UseGuards,
 } from "@nestjs/common";
+
+import type { Response } from "express";
 
 import { AdminGuard } from "../../common/guards/admin.guard";
 import { BackupService } from "./backup.service";
@@ -16,13 +19,31 @@ export class BackupController {
     @Get()
     @UseGuards(AdminGuard)
     @Header("Cache-Control", "private, no-store")
-    async download(): Promise<StreamableFile> {
-        const buffer = await this.backupService.create();
+    download(
+        @Res({ passthrough: true })
+        response: Response,
+    ): StreamableFile {
+        const stream = this.backupService.create();
 
-        return new StreamableFile(buffer, {
+        response.once("close", () => {
+            if (!response.writableFinished) {
+                stream.destroy();
+            }
+        });
+
+        stream.once("error", () => {
+            if (!response.destroyed) {
+                response.destroy();
+            }
+        });
+
+        if (response.destroyed) {
+            stream.destroy();
+        }
+
+        return new StreamableFile(stream, {
             type: "application/zip",
             disposition: 'attachment; filename="backup.zip"',
-            length: buffer.length,
         });
     }
 }

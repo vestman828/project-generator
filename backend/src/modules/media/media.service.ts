@@ -16,6 +16,7 @@ import {
     unlink,
 } from "node:fs/promises";
 import { extname, resolve } from "node:path";
+import { createReadStream, type ReadStream } from "node:fs";
 
 import { MemoRepository } from "../memo/memo.repository";
 import { ImageReferenceRepository } from "./image-reference.repository";
@@ -51,19 +52,23 @@ export class MediaService {
         );
     }
 
-    async findAllImages(): Promise<ImageReferenceType[]> {
+    async findAllImageIds(): Promise<string[]> {
         await mkdir(this.storageDir, { recursive: true });
 
         const entries = await readdir(this.storageDir, {
             withFileTypes: true,
         });
 
-        const imageIds = entries
+        return entries
             .filter(
                 (entry) => entry.isFile() && IMAGE_ID_PATTERN.test(entry.name),
             )
             .map((entry) => entry.name)
             .sort();
+    }
+
+    async findAllImages(): Promise<ImageReferenceType[]> {
+        const imageIds = await this.findAllImageIds();
 
         const references = await this.imageReferenceRepository.findAllImages();
 
@@ -229,5 +234,11 @@ export class MediaService {
         }
 
         throw new BadRequestException("Unsupported image format");
+    }
+
+    openImageStream(imageId: string): ReadStream {
+        const filePath = this.getImagePath(imageId);
+
+        return createReadStream(filePath);
     }
 }

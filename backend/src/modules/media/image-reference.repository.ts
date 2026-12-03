@@ -37,20 +37,16 @@ export class ImageReferenceRepository {
 
     async updateReferences(
         imageId: string,
-        memoRefs: Types.ObjectId[],
-    ): Promise<ImageReferenceDocument | null> {
-        return this.imageReferenceModel
-            .findOneAndUpdate(
+        memoId: Types.ObjectId,
+        referenced: boolean,
+    ): Promise<void> {
+        await this.imageReferenceModel
+            .updateOne(
                 { imageId },
-                {
-                    $set: {
-                        memoRefs,
-                    },
-                },
-                {
-                    returnDocument: "after",
-                    runValidators: true,
-                },
+                referenced
+                    ? { $addToSet: { memoRefs: memoId } }
+                    : { $pull: { memoRefs: memoId } },
+                { runValidators: true },
             )
             .exec();
     }
