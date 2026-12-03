@@ -6,6 +6,7 @@ import { useAuth } from "@/modules/auth/composables/useAuth";
 import type { VerifyRgbInput } from "@/modules/auth/auth.types";
 
 import RgbDial from "@/modules/auth/components/RgbDial.vue";
+import ResumeTheme from "./ResumeTheme.vue";
 
 const router = useRouter();
 const { state, verifyRgb } = useAuth();
@@ -62,22 +63,7 @@ async function applyRgb(input: VerifyRgbInput): Promise<void> {
             </div>
         </header>
 
-        <div class="about-content">
-            <section class="about-section">
-                <h2>Introduction</h2>
-                <!-- 자기소개 작성 영역 -->
-            </section>
-
-            <section class="about-section">
-                <h2>Experience</h2>
-                <!-- 이력서 작성 영역 -->
-            </section>
-
-            <section class="about-section">
-                <h2>Portfolio</h2>
-                <!-- 포트폴리오 작성 영역 -->
-            </section>
-        </div>
+        <ResumeTheme />
     </section>
 </template>
 
@@ -108,25 +94,6 @@ async function applyRgb(input: VerifyRgbInput): Promise<void> {
 .rgb-section {
     flex-shrink: 0;
     margin-left: auto;
-}
-
-.about-content {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-    padding: 2rem 0;
-}
-
-.about-section {
-    color: var(--text-secondary);
-    line-height: 1.8;
-}
-
-.about-section h2 {
-    margin: 0 0 1rem;
-    color: var(--text);
-    font-size: 1.35rem;
-    font-weight: 600;
 }
 
 .error-message {
