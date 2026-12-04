@@ -31,6 +31,15 @@ async function bootstrap() {
     const secureCookie =
         configService.get<string>("SESSION_COOKIE_SECURE") === "true";
 
+
+    const trustProxy =
+    configService.get<string>("TRUST_PROXY") === "true";
+    
+    if (trustProxy) {
+        app.set("trust proxy", 1);
+    }
+
+
     // Memo 본문 14 MB + GraphQL JSON 여유분
     app.useBodyParser("json", {
         limit: "30mb",
@@ -66,8 +75,7 @@ async function bootstrap() {
         credentials: true,
     });
 
-    const port = configService.get<number>("PORT") ?? 3000;
-
+    const port = Number(configService.get<string>("PORT") ?? "3000");
     const host = configService.get<string>("HOST") ?? "127.0.0.1";
 
     await app.listen(port, host);

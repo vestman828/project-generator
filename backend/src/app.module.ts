@@ -39,6 +39,17 @@ mongoose.set("transactionAsyncLocalStorage", true);
             driver: ApolloDriver,
             autoSchemaFile: true,
             sortSchema: true,
+
+            introspection: false,
+
+            maxRecursiveSelections: 32,
+
+            parseOptions: {
+                maxTokens: 1000,
+            },
+
+            allowBatchedHttpRequests: false,
+
             context: ({ req, res }: { req: Request; res: Response }) => ({
                 req,
                 res,

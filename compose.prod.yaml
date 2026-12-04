@@ -1,0 +1,128 @@
+name: generator-prod
+
+services:
+  mongodb:
+    image: ${MONGO_IMAGE}
+    restart: unless-stopped
+
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --keyFile
+      - /etc/mongo-keyfile/keyfile
+
+    volumes:
+      - mongo-data:/data/db
+      - mongo-keyfile:/etc/mongo-keyfile
+
+    networks:
+      database:
+        aliases:
+          - mongo
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        NODE_IMAGE: ${NODE_IMAGE}
+
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: production
+
+      HOST: 0.0.0.0
+      PORT: "3000"
+      TRUST_PROXY: "true"
+
+      MONGODB_URI: "mongodb://${MONGO_APP_USERNAME}:${MONGO_APP_PASSWORD}@mongodb:27017/${MONGO_DATABASE}?authSource=${MONGO_DATABASE}&replicaSet=rs0"
+
+      ADMIN_RGB_R: ${ADMIN_RGB_R}
+      ADMIN_RGB_G: ${ADMIN_RGB_G}
+      ADMIN_RGB_B: ${ADMIN_RGB_B}
+
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
+
+      SESSION_SECRET: ${SESSION_SECRET}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME}
+      SESSION_COOKIE_SECURE: "true"
+
+      FRONTEND_ORIGIN: "https://${DOMAIN}"
+
+      IMAGE_STORAGE_DIR: /app/storage/images
+
+    volumes:
+      - image-data:/app/storage/images
+
+    depends_on:
+      - mongodb
+
+    networks:
+      - application
+      - database
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NODE_IMAGE: ${NODE_IMAGE}
+
+    restart: unless-stopped
+
+    environment:
+      DOMAIN: ${DOMAIN}
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+    depends_on:
+      - backend
+
+    networks:
+      - application
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  application:
+
+  database:
+    internal: true
+
+volumes:
+  mongo-data:
+    external: true
+    name: generator_mongo-data
+  mongo-keyfile:
+    external: true
+    name: generator_mongo-keyfile
+  image-data:
+  caddy-data:
+  caddy-config:
