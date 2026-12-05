@@ -7,14 +7,6 @@ const { state, refreshAuth } = useAuth();
 </script>
 
 <template>
-    <div v-if="state.error" class="auth-error" role="alert">
-        <span>{{ state.error }}</span>
-
-        <button type="button" :disabled="state.loading" @click="refreshAuth">
-            다시 시도
-        </button>
-    </div>
-
     <RouterView />
 </template>
 

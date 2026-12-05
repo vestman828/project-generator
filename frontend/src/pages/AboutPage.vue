@@ -13,12 +13,9 @@ const { state, verifyRgb } = useAuth();
 
 const titleColor = ref("var(--text)");
 const submitting = ref(false);
-const error = ref<string | null>(null);
 
 async function applyRgb(input: VerifyRgbInput): Promise<void> {
     titleColor.value = `rgb(${input.r}, ${input.g}, ${input.b})`;
-
-    error.value = null;
 
     if (
         submitting.value ||
@@ -38,7 +35,7 @@ async function applyRgb(input: VerifyRgbInput): Promise<void> {
             await router.push({ name: "admin-login" });
         }
     } catch {
-        error.value = "요청을 처리하지 못했습니다.";
+        // pass
     } finally {
         submitting.value = false;
     }
@@ -52,10 +49,6 @@ async function applyRgb(input: VerifyRgbInput): Promise<void> {
 
             <div class="rgb-section">
                 <RgbDial @apply="applyRgb" />
-
-                <p v-if="error" class="error-message" role="alert">
-                    {{ error }}
-                </p>
             </div>
         </header>
 
@@ -90,14 +83,6 @@ async function applyRgb(input: VerifyRgbInput): Promise<void> {
 .rgb-section {
     flex-shrink: 0;
     margin-left: auto;
-}
-
-.error-message {
-    max-width: 150px;
-    margin: 0.5rem 0 0;
-    color: #ff8585;
-    font-size: 0.75rem;
-    text-align: center;
 }
 
 @media (max-width: 480px) {
