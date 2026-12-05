@@ -16,15 +16,16 @@ const submitting = ref(false);
 const error = ref<string | null>(null);
 
 async function applyRgb(input: VerifyRgbInput): Promise<void> {
-    if (submitting.value) {
-        return;
-    }
-
     titleColor.value = `rgb(${input.r}, ${input.g}, ${input.b})`;
 
     error.value = null;
 
-    if (state.isAdmin) {
+    if (
+        submitting.value ||
+        state.loading ||
+        !state.initialized ||
+        state.isAdmin
+    ) {
         return;
     }
 
@@ -50,12 +51,7 @@ async function applyRgb(input: VerifyRgbInput): Promise<void> {
             <h1 class="about-title" :style="{ color: titleColor }">About Me</h1>
 
             <div class="rgb-section">
-                <RgbDial
-                    :disabled="
-                        submitting || state.loading || !state.initialized
-                    "
-                    @apply="applyRgb"
-                />
+                <RgbDial @apply="applyRgb" />
 
                 <p v-if="error" class="error-message" role="alert">
                     {{ error }}

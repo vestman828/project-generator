@@ -1,4 +1,5 @@
 import { reactive, readonly } from "vue";
+import { ClientError } from "graphql-request";
 
 import * as authApi from "../api/auth.api";
 import type { AuthState, VerifyRgbInput } from "../auth.types";
@@ -18,19 +19,42 @@ const state = reactive<AuthStore>({
     error: null,
 });
 
+let rgbRetryAt = 0;
+
+function handleAuthRateLimit(error: unknown): boolean {
+    if (!(error instanceof ClientError) || error.response.status !== 429) {
+        return false;
+    }
+
+    const retryAfter = error.response.headers?.get("Retry-After");
+
+    const seconds = Number(retryAfter ?? "10");
+
+    rgbRetryAt =
+        Date.now() +
+        (Number.isFinite(seconds) ? Math.max(1, seconds) : 10) * 1000;
+
+    state.rgbVerified = false;
+    state.isAdmin = false;
+    state.error = null;
+
+    return true;
+}
+
 async function refreshAuth(): Promise<void> {
     state.loading = true;
     state.error = null;
 
     try {
         const result = await authApi.getAuthState();
-
         state.rgbVerified = result.rgbVerified;
         state.isAdmin = result.isAdmin;
-    } catch {
+    } catch (error) {
         state.rgbVerified = false;
         state.isAdmin = false;
-        state.error = "인증 상태를 확인하지 못했습니다.";
+        if (!handleAuthRateLimit(error)) {
+            state.error = "인증 상태를 확인하지 못했습니다.";
+        }
     } finally {
         state.initialized = true;
         state.loading = false;
@@ -38,11 +62,27 @@ async function refreshAuth(): Promise<void> {
 }
 
 async function verifyRgb(input: VerifyRgbInput): Promise<boolean> {
-    try {
-        return await authApi.verifyRgb(input);
-    } finally {
-        await refreshAuth();
+    if (Date.now() < rgbRetryAt) {
+        return false;
     }
+
+    let verified: boolean;
+
+    try {
+        verified = await authApi.verifyRgb(input);
+    } catch (error) {
+        if (handleAuthRateLimit(error)) {
+            return false;
+        }
+
+        await refreshAuth();
+
+        throw error;
+    }
+
+    await refreshAuth();
+
+    return verified;
 }
 
 async function adminLogin(password: string): Promise<boolean> {

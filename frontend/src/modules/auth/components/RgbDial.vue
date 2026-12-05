@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { onMounted, onUnmounted, reactive, ref } from "vue";
 import type { VerifyRgbInput } from "../auth.types";
 
 type Channel = keyof VerifyRgbInput;
-
-const props = defineProps<{
-    disabled?: boolean;
-}>();
 
 const emit = defineEmits<{
     apply: [input: VerifyRgbInput];
@@ -63,7 +59,7 @@ function rotate(channel: Channel, direction: number): void {
 }
 
 function startTouchDrag(event: PointerEvent, channel: Channel): void {
-    if (props.disabled || event.pointerType === "mouse" || !event.isPrimary) {
+    if (event.pointerType === "mouse" || !event.isPrimary) {
         return;
     }
 
@@ -85,11 +81,7 @@ function startTouchDrag(event: PointerEvent, channel: Channel): void {
 }
 
 function moveTouchDrag(event: PointerEvent): void {
-    if (
-        !touchDrag ||
-        touchDrag.pointerId !== event.pointerId ||
-        props.disabled
-    ) {
+    if (!touchDrag || touchDrag.pointerId !== event.pointerId) {
         return;
     }
 
@@ -116,7 +108,7 @@ function endTouchDrag(event: PointerEvent): void {
 }
 
 function handleKeydown(event: KeyboardEvent, channel: Channel): void {
-    if (selected.value !== channel || props.disabled) {
+    if (selected.value !== channel) {
         return;
     }
 
@@ -185,15 +177,6 @@ function apply(): void {
     });
 }
 
-watch(
-    () => props.disabled,
-    (disabled) => {
-        if (disabled) {
-            deselect();
-        }
-    },
-);
-
 onMounted(() => {
     document.addEventListener("pointerdown", deselectOutside);
     window.addEventListener("keyup", handleKeyup);
@@ -219,7 +202,6 @@ onUnmounted(() => {
                 class="rgb-dial"
                 :class="{ selected: selected === channel.key }"
                 :style="{ '--dial-color': channel.color }"
-                :disabled="disabled"
                 :aria-label="`${channel.label}: ${rgb[channel.key]}`"
                 :aria-pressed="selected === channel.key"
                 @click="selectDial(channel.key)"
@@ -247,13 +229,8 @@ onUnmounted(() => {
             </button>
         </div>
 
-        <button
-            type="button"
-            class="apply-button"
-            :disabled="disabled"
-            @click="apply"
-        >
-            적용
+        <button type="button" class="apply-button" @click="apply">
+            &nbsp;&nbsp;&nbsp;
         </button>
     </div>
 </template>
@@ -300,10 +277,6 @@ onUnmounted(() => {
         0 0 8px var(--dial-color),
         inset 0 0 5px var(--dial-color);
     outline: none;
-}
-
-.rgb-dial:disabled {
-    opacity: 0.6;
 }
 
 .dial-scale {
@@ -359,7 +332,7 @@ onUnmounted(() => {
     color: var(--text);
 }
 
-.apply-button:disabled {
+.apply-button:active {
     opacity: 0.5;
 }
 </style>

@@ -21,7 +21,7 @@
 
             key {remote_host}
             events 30
-            window 10s
+            window 1m
         }
 
         zone backend_per_ip {
